@@ -1,0 +1,6 @@
+{
+  "name": "Travel Day Companion",
+  "description": "Travel companion app featuring trip timeline, flight and train details, calendar view, add trip modal, and settings.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

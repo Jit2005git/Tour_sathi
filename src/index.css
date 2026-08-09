@@ -1,0 +1,245 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --bg-primary: #F4F1EE;
+    --bg-surface: #FFFFFF;
+    --bg-subtle: #EAE7E4;
+    --text-primary: #1A1A1A;
+    --text-secondary: rgba(26, 26, 26, 0.65);
+    --text-muted: rgba(26, 26, 26, 0.45);
+    --border-main: rgba(26, 26, 26, 0.12);
+    --border-hover: rgba(26, 26, 26, 0.28);
+    --accent-dark: #1A1A1A;
+    --accent-light: #F4F1EE;
+  }
+
+  [data-theme="dark"] {
+    --bg-primary: #121212;
+    --bg-surface: #1C1C1C;
+    --bg-subtle: #262626;
+    --text-primary: #F4F1EE;
+    --text-secondary: rgba(244, 241, 238, 0.7);
+    --text-muted: rgba(244, 241, 238, 0.45);
+    --border-main: rgba(244, 241, 238, 0.12);
+    --border-hover: rgba(244, 241, 238, 0.28);
+    --accent-dark: #F4F1EE;
+    --accent-light: #1A1A1A;
+  }
+
+  [data-theme="sunset"] {
+    --bg-primary: #FAF5F0;
+    --bg-surface: #FFFDFB;
+    --bg-subtle: #F0E6DD;
+    --text-primary: #2B1D16;
+    --text-secondary: rgba(43, 29, 22, 0.7);
+    --text-muted: rgba(43, 29, 22, 0.45);
+    --border-main: rgba(43, 29, 22, 0.14);
+    --border-hover: rgba(43, 29, 22, 0.32);
+    --accent-dark: #8B4513;
+    --accent-light: #FFFDFB;
+  }
+
+  body {
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    font-family: 'Newsreader', 'Playfair Display', Georgia, serif;
+    transition: background-color 0.3s ease, color 0.3s ease;
+  }
+}
+
+.font-serif {
+  font-family: 'Newsreader', 'Playfair Display', Georgia, serif;
+}
+
+.font-sans {
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+}
+
+/* Luxury Editorial Card styling */
+.editorial-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-main);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.editorial-card:hover {
+  border-color: var(--border-hover);
+}
+
+.editorial-card-dark {
+  background-color: #1A1A1A;
+  color: #F4F1EE;
+  border: 1px solid #1A1A1A;
+}
+
+.editorial-border {
+  border-color: var(--border-main);
+}
+
+.ambient-shadow {
+  box-shadow: 0 10px 35px -5px rgba(0, 0, 0, 0.05), 0 4px 12px -2px rgba(0, 0, 0, 0.02);
+}
+
+.soft-shadow {
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
+}
+
+.minimal-input {
+  border: none;
+  border-bottom: 1px solid var(--border-hover);
+  border-radius: 0;
+  padding-left: 0;
+  padding-right: 0;
+  background: transparent;
+  color: var(--text-primary);
+}
+
+.minimal-input:focus {
+  outline: none;
+  box-shadow: none;
+  border-bottom-color: var(--text-primary);
+}
+
+.glass-panel {
+  background: rgba(244, 241, 238, 0.88);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--border-main);
+}
+
+/* Boarding Pass Notches & Barcode styling */
+.boarding-pass-notch-left {
+  position: relative;
+}
+.boarding-pass-notch-left::before {
+  content: '';
+  position: absolute;
+  left: -12px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background-color: var(--bg-primary);
+  border: 1px solid var(--border-main);
+  z-index: 10;
+}
+
+.boarding-pass-notch-right {
+  position: relative;
+}
+.boarding-pass-notch-right::after {
+  content: '';
+  position: absolute;
+  right: -12px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background-color: var(--bg-primary);
+  border: 1px solid var(--border-main);
+  z-index: 10;
+}
+
+.barcode-strip {
+  background: repeating-linear-gradient(
+    90deg,
+    #1A1A1A 0px,
+    #1A1A1A 2px,
+    transparent 2px,
+    transparent 5px,
+    #1A1A1A 5px,
+    #1A1A1A 9px,
+    transparent 9px,
+    transparent 11px,
+    #1A1A1A 11px,
+    #1A1A1A 12px,
+    transparent 12px,
+    transparent 16px,
+    #1A1A1A 16px,
+    #1A1A1A 19px,
+    transparent 19px,
+    transparent 21px
+  );
+  height: 48px;
+  width: 100%;
+}
+
+/* Custom flight pulse animation */
+@keyframes flight-pulse {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.6;
+    transform: scale(1.15);
+  }
+}
+
+.animate-flight-pulse {
+  animation: flight-pulse 2.5s infinite ease-in-out;
+}
+
+/* Custom clean scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(26, 26, 26, 0.15);
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(26, 26, 26, 0.35);
+}
+
+/* Toggle Checkbox styling */
+.toggle-checkbox {
+  right: 0;
+  z-index: 1;
+  border-color: rgba(26, 26, 26, 0.15);
+  transition: all 0.3s;
+}
+
+.toggle-checkbox:checked {
+  right: 0;
+  border-color: #1A1A1A;
+}
+
+.toggle-label {
+  width: 2.8rem;
+  height: 1.5rem;
+  background-color: var(--bg-subtle);
+  border-radius: 9999px;
+  transition: all 0.3s;
+  position: relative;
+  display: block;
+  border: 1px solid var(--border-main);
+}
+
+.toggle-checkbox:checked + .toggle-label {
+  background-color: #1A1A1A;
+}
+
+.toggle-label:after {
+  content: "";
+  position: absolute;
+  top: 0.1rem;
+  left: 0.1rem;
+  width: 1.25rem;
+  height: 1.25rem;
+  background-color: #FFFFFF;
+  border-radius: 50%;
+  transition: all 0.3s;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.15);
+}
+
+.toggle-checkbox:checked + .toggle-label:after {
+  transform: translateX(1.3rem);
+}
