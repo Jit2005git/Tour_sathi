@@ -1,14 +1,17 @@
 import React, { useState } from 'react';
-import { UserSettings, Trip, TravelNotification } from '../types';
+import { UserSettings, Trip, TravelNotification, AuthUser } from '../types';
 import { AmbientSoundPlayer } from './AmbientSoundPlayer';
 import { NotificationDrawer } from './NotificationDrawer';
 
 interface HeaderProps {
   title?: string;
   userSettings: UserSettings;
+  currentUser: AuthUser | null;
   activeTrip: Trip | null;
   notifications: TravelNotification[];
   onOpenSettings: () => void;
+  onOpenAuth: () => void;
+  onSignOut: () => void;
   onMarkAllRead: () => void;
   onClearNotifications: () => void;
 }
@@ -16,13 +19,17 @@ interface HeaderProps {
 export const Header: React.FC<HeaderProps> = ({
   title = 'Travel Day Companion',
   userSettings,
+  currentUser,
   activeTrip,
   notifications,
   onOpenSettings,
+  onOpenAuth,
+  onSignOut,
   onMarkAllRead,
   onClearNotifications,
 }) => {
   const [isNotifOpen, setIsNotifOpen] = useState(false);
+  const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
   const unreadCount = notifications.filter((n) => !n.read).length;
 
   return (
@@ -89,19 +96,92 @@ export const Header: React.FC<HeaderProps> = ({
           />
         </div>
 
-        {/* Profile Avatar */}
-        <button
-          id="profile-header-btn"
-          onClick={onOpenSettings}
-          title="Account & System Settings"
-          className="w-8 h-8 sm:w-9 sm:h-9 rounded-full overflow-hidden border border-[#1A1A1A]/20 cursor-pointer hover:border-[#1A1A1A] transition-all shrink-0"
-        >
-          <img
-            src={userSettings.avatarUrl}
-            alt={userSettings.profileName}
-            className="w-full h-full object-cover"
-          />
-        </button>
+        {/* Member Authentication Popover / Profile Trigger */}
+        <div className="relative">
+          {currentUser ? (
+            <button
+              id="profile-header-btn"
+              onClick={() => setIsProfileMenuOpen(!isProfileMenuOpen)}
+              title={`${currentUser.name} (${currentUser.membershipTier})`}
+              className="flex items-center gap-2 p-1 bg-white/80 hover:bg-white border border-[#1A1A1A]/20 transition-all cursor-pointer"
+            >
+              <div className="w-7 h-7 rounded-full overflow-hidden shrink-0">
+                <img
+                  src={currentUser.avatarUrl}
+                  alt={currentUser.name}
+                  className="w-full h-full object-cover"
+                />
+              </div>
+              <span className="hidden xl:inline-block text-xs font-bold text-[#1A1A1A] pr-1">
+                {currentUser.name}
+              </span>
+            </button>
+          ) : (
+            <button
+              onClick={onOpenAuth}
+              className="px-3 py-1.5 bg-[#1A1A1A] text-white text-[10px] font-bold uppercase tracking-wider hover:bg-black transition-colors cursor-pointer flex items-center gap-1.5"
+            >
+              <span className="material-symbols-outlined text-sm">login</span>
+              Sign In
+            </button>
+          )}
+
+          {/* Profile Dropdown */}
+          {isProfileMenuOpen && currentUser && (
+            <div className="absolute right-0 mt-2 w-64 bg-[#F4F1EE] border border-[#1A1A1A] shadow-2xl z-50 p-4 animate-in fade-in slide-in-from-top-2 duration-150">
+              <div className="flex items-center gap-3 pb-3 border-b border-[#1A1A1A]/15">
+                <img
+                  src={currentUser.avatarUrl}
+                  alt={currentUser.name}
+                  className="w-10 h-10 rounded-full object-cover border border-[#1A1A1A]/20 shrink-0"
+                />
+                <div className="min-w-0">
+                  <h4 className="text-xs font-bold text-[#1A1A1A] truncate">{currentUser.name}</h4>
+                  <p className="text-[10px] font-mono text-[#1A1A1A]/60 truncate">{currentUser.email}</p>
+                  <span className="text-[9px] uppercase tracking-wider text-[#1A1A1A]/70 font-semibold block mt-0.5">
+                    {currentUser.membershipTier}
+                  </span>
+                </div>
+              </div>
+
+              <div className="py-2 space-y-1 text-xs">
+                <button
+                  onClick={() => {
+                    setIsProfileMenuOpen(false);
+                    onOpenSettings();
+                  }}
+                  className="w-full text-left px-2 py-1.5 hover:bg-[#EAE7E4] transition-colors flex items-center gap-2 text-[#1A1A1A] cursor-pointer"
+                >
+                  <span className="material-symbols-outlined text-base">settings</span>
+                  System Preferences
+                </button>
+                <button
+                  onClick={() => {
+                    setIsProfileMenuOpen(false);
+                    onOpenAuth();
+                  }}
+                  className="w-full text-left px-2 py-1.5 hover:bg-[#EAE7E4] transition-colors flex items-center gap-2 text-[#1A1A1A] cursor-pointer"
+                >
+                  <span className="material-symbols-outlined text-base">swap_horiz</span>
+                  Switch Member Account
+                </button>
+              </div>
+
+              <div className="pt-2 border-t border-[#1A1A1A]/15">
+                <button
+                  onClick={() => {
+                    setIsProfileMenuOpen(false);
+                    onSignOut();
+                  }}
+                  className="w-full py-1.5 text-center text-xs font-bold uppercase tracking-wider text-red-700 hover:bg-red-50 transition-colors border border-red-200 cursor-pointer flex items-center justify-center gap-1"
+                >
+                  <span className="material-symbols-outlined text-sm">logout</span>
+                  Sign Out
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
       </div>
     </header>
   );

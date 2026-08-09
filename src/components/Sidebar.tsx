@@ -1,14 +1,16 @@
 import React from 'react';
-import { NavTab, UserSettings, Trip } from '../types';
+import { NavTab, UserSettings, Trip, AuthUser } from '../types';
 
 interface SidebarProps {
   currentTab: NavTab;
   onTabChange: (tab: NavTab) => void;
   onOpenAddTrip: () => void;
   userSettings: UserSettings;
+  currentUser: AuthUser | null;
   activeTrip: Trip | null;
   trips: Trip[];
   onSelectTrip: (id: string) => void;
+  onOpenAuth: () => void;
 }
 
 export const Sidebar: React.FC<SidebarProps> = ({
@@ -16,9 +18,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
   onTabChange,
   onOpenAddTrip,
   userSettings,
+  currentUser,
   activeTrip,
   trips,
   onSelectTrip,
+  onOpenAuth,
 }) => {
   const navItems: { id: NavTab; label: string; icon: string; badge?: string }[] = [
     { id: 'home', label: 'Live Timeline', icon: 'timeline' },
@@ -45,23 +49,35 @@ export const Sidebar: React.FC<SidebarProps> = ({
           </span>
         </div>
 
-        <div className="flex items-center gap-3 mb-3 w-full">
-          <div className="h-10 w-10 rounded-full overflow-hidden border border-[#1A1A1A]/20 shrink-0">
-            <img
-              src={userSettings.avatarUrl}
-              alt={userSettings.profileName}
-              className="object-cover w-full h-full"
-            />
+        {currentUser ? (
+          <div className="flex items-center gap-3 mb-3 w-full group cursor-pointer" onClick={onOpenAuth}>
+            <div className="h-10 w-10 rounded-full overflow-hidden border border-[#1A1A1A]/20 shrink-0">
+              <img
+                src={currentUser.avatarUrl}
+                alt={currentUser.name}
+                className="object-cover w-full h-full"
+              />
+            </div>
+            <div className="overflow-hidden min-w-0">
+              <h3 className="text-xs font-bold text-[#1A1A1A] truncate group-hover:underline">
+                {currentUser.name}
+              </h3>
+              <span className="text-[10px] uppercase tracking-wider text-[#1A1A1A]/60 block truncate">
+                {currentUser.membershipTier}
+              </span>
+            </div>
           </div>
-          <div className="overflow-hidden min-w-0">
-            <h3 className="text-xs font-bold text-[#1A1A1A] truncate">
-              {userSettings.profileName}
-            </h3>
-            <span className="text-[10px] uppercase tracking-wider text-[#1A1A1A]/60 block truncate">
-              Premier Voyager Member
-            </span>
+        ) : (
+          <div className="mb-3 w-full">
+            <button
+              onClick={onOpenAuth}
+              className="w-full py-2 bg-[#1A1A1A] text-white text-xs font-bold uppercase tracking-wider hover:bg-black transition-colors cursor-pointer flex items-center justify-center gap-2"
+            >
+              <span className="material-symbols-outlined text-sm">login</span>
+              Member Sign In
+            </button>
           </div>
-        </div>
+        )}
 
         {/* Active Trip Quick Selector */}
         {trips.length > 0 && (

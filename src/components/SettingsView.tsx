@@ -1,35 +1,26 @@
 import React, { useState } from 'react';
-import { UserSettings, AppTheme } from '../types';
-import { resetAllStorageData } from '../utils/storage';
+import { UserSettings, AppTheme, AuthUser } from '../types';
+import { resetAllStorageData, loadRegisteredUsersFromStorage } from '../utils/storage';
 
 interface SettingsViewProps {
   settings: UserSettings;
+  currentUser: AuthUser | null;
   onUpdateSettings: (newSettings: UserSettings) => void;
-  onTriggerTestAlert?: () => void;
+  onOpenAuth: () => void;
+  onSignOut: () => void;
 }
 
 export const SettingsView: React.FC<SettingsViewProps> = ({
   settings,
+  currentUser,
   onUpdateSettings,
-  onTriggerTestAlert,
+  onOpenAuth,
+  onSignOut,
 }) => {
-  const [isEditingProfile, setIsEditingProfile] = useState(false);
-  const [name, setName] = useState(settings.profileName);
-  const [email, setEmail] = useState(settings.profileEmail);
-  const [avatar, setAvatar] = useState(settings.avatarUrl);
   const [apiKeyInput, setApiKeyInput] = useState(settings.geminiApiKey || '');
   const [savedKeySuccess, setSavedKeySuccess] = useState(false);
 
-  const handleSaveProfile = (e: React.FormEvent) => {
-    e.preventDefault();
-    onUpdateSettings({
-      ...settings,
-      profileName: name,
-      profileEmail: email,
-      avatarUrl: avatar,
-    });
-    setIsEditingProfile(false);
-  };
+  const registeredUsers = loadRegisteredUsersFromStorage();
 
   const handleToggle = (key: keyof UserSettings) => {
     onUpdateSettings({
@@ -73,13 +64,6 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
     }
   };
 
-  const avatarOptions = [
-    'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=400&auto=format&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&auto=format&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1517841905240-472988babdf9?w=400&auto=format&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=400&auto=format&fit=crop&q=80',
-  ];
-
   return (
     <div className="max-w-4xl mx-auto w-full pb-20 md:pb-12 space-y-8 animate-in fade-in duration-300 font-sans">
       {/* Editorial View Header */}
@@ -91,106 +75,73 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           System Preferences
         </h1>
         <p className="text-xs text-[#1A1A1A]/60 mt-2 uppercase tracking-wider">
-          Manage member pass, regional scales, AI tokens, and storage archives.
+          Manage member pass, account authentication, regional scales, and storage archives.
         </p>
       </div>
 
-      {/* Member Account Section */}
-      <section className="bg-white p-6 sm:p-8 flex flex-col sm:flex-row items-center gap-6 border border-[#1A1A1A]/10 shadow-sm">
-        <div className="h-20 w-20 rounded-full overflow-hidden shrink-0 border-2 border-[#1A1A1A]/20">
-          <img
-            src={settings.avatarUrl}
-            alt={settings.profileName}
-            className="object-cover w-full h-full"
-          />
-        </div>
+      {/* Member Account & Authentication Section */}
+      <section className="bg-white p-6 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-6 border border-[#1A1A1A]/10 shadow-sm">
+        {currentUser ? (
+          <>
+            <div className="flex flex-col sm:flex-row items-center gap-6 text-center sm:text-left">
+              <div className="h-20 w-20 rounded-full overflow-hidden shrink-0 border-2 border-[#1A1A1A]/20">
+                <img
+                  src={currentUser.avatarUrl}
+                  alt={currentUser.name}
+                  className="object-cover w-full h-full"
+                />
+              </div>
 
-        <div className="flex-grow text-center sm:text-left">
-          <span className="text-[10px] font-bold uppercase tracking-[0.25em] text-[#1A1A1A]/50 block mb-1">
-            REGISTERED VOYAGER MEMBER
-          </span>
-          <h2 className="text-2xl font-serif italic text-[#1A1A1A]">
-            {settings.profileName}
-          </h2>
-          <p className="text-xs font-mono text-[#1A1A1A]/60 mt-0.5">
-            {settings.profileEmail}
-          </p>
-        </div>
+              <div className="flex-grow">
+                <div className="flex items-center gap-2 justify-center sm:justify-start">
+                  <span className="text-[10px] font-bold uppercase tracking-[0.25em] text-[#1A1A1A]/50 block">
+                    AUTHENTICATED MEMBER
+                  </span>
+                  <span className="text-[9px] font-mono bg-[#1A1A1A] text-white px-1.5 py-0.5 font-bold">
+                    {currentUser.membershipTier}
+                  </span>
+                </div>
+                <h2 className="text-2xl sm:text-3xl font-serif italic text-[#1A1A1A] mt-1">
+                  {currentUser.name}
+                </h2>
+                <p className="text-xs font-mono text-[#1A1A1A]/60 mt-0.5">
+                  {currentUser.email} • Frequent Flyer: {currentUser.frequentFlyerNo}
+                </p>
+              </div>
+            </div>
 
-        <button
-          id="edit-profile-btn"
-          onClick={() => setIsEditingProfile(!isEditingProfile)}
-          className="px-5 py-2.5 border border-[#1A1A1A] text-[#1A1A1A] text-xs font-bold uppercase tracking-[0.2em] hover:bg-[#1A1A1A] hover:text-[#F4F1EE] transition-colors cursor-pointer"
-        >
-          {isEditingProfile ? 'Dismiss' : 'Edit Member Pass'}
-        </button>
-      </section>
-
-      {/* Inline Profile Editor Form */}
-      {isEditingProfile && (
-        <form
-          onSubmit={handleSaveProfile}
-          className="bg-[#EAE7E4] p-6 border border-[#1A1A1A]/20 space-y-4 animate-in slide-in-from-top-3 duration-200"
-        >
-          <span className="text-[10px] font-bold uppercase tracking-[0.3em] text-[#1A1A1A]/60 block">
-            ACCOUNT REVISION
-          </span>
-          <h3 className="text-lg font-serif italic text-[#1A1A1A]">Update Profile Credentials</h3>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="flex flex-wrap gap-2 shrink-0">
+              <button
+                onClick={onOpenAuth}
+                className="px-4 py-2 border border-[#1A1A1A] text-[#1A1A1A] text-xs font-bold uppercase tracking-wider hover:bg-[#1A1A1A] hover:text-[#F4F1EE] transition-colors cursor-pointer"
+              >
+                Switch Account
+              </button>
+              <button
+                onClick={onSignOut}
+                className="px-4 py-2 border border-red-300 text-red-700 text-xs font-bold uppercase tracking-wider hover:bg-red-50 transition-colors cursor-pointer"
+              >
+                Sign Out
+              </button>
+            </div>
+          </>
+        ) : (
+          <div className="w-full flex flex-col sm:flex-row items-center justify-between gap-4">
             <div>
-              <label className="text-[10px] font-bold uppercase tracking-wider text-[#1A1A1A]/70">
-                Full Name
-              </label>
-              <input
-                type="text"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                className="w-full mt-1 p-2.5 bg-white border border-[#1A1A1A]/20 text-xs text-[#1A1A1A] focus:border-[#1A1A1A] focus:outline-none"
-              />
+              <h3 className="text-xl font-serif italic text-[#1A1A1A]">Guest Traveler Mode</h3>
+              <p className="text-xs text-[#1A1A1A]/60 mt-1">
+                Sign in with your Voyager Passport to access synchronized flight telemetry and custom preferences.
+              </p>
             </div>
-            <div>
-              <label className="text-[10px] font-bold uppercase tracking-wider text-[#1A1A1A]/70">
-                Email Address
-              </label>
-              <input
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="w-full mt-1 p-2.5 bg-white border border-[#1A1A1A]/20 text-xs font-mono text-[#1A1A1A] focus:border-[#1A1A1A] focus:outline-none"
-              />
-            </div>
-          </div>
-
-          <div>
-            <label className="text-[10px] font-bold uppercase tracking-wider text-[#1A1A1A]/70 block mb-2">
-              Select Avatar
-            </label>
-            <div className="flex gap-3">
-              {avatarOptions.map((url, idx) => (
-                <button
-                  key={idx}
-                  type="button"
-                  onClick={() => setAvatar(url)}
-                  className={`w-12 h-12 rounded-full overflow-hidden border-2 transition-all cursor-pointer ${
-                    avatar === url ? 'border-[#1A1A1A] scale-110' : 'border-transparent opacity-60'
-                  }`}
-                >
-                  <img src={url} alt="avatar option" className="w-full h-full object-cover" />
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="flex justify-end gap-3 pt-2">
             <button
-              type="submit"
-              className="px-5 py-2.5 bg-[#1A1A1A] text-[#F4F1EE] text-xs font-bold uppercase tracking-widest hover:bg-black transition-colors cursor-pointer"
+              onClick={onOpenAuth}
+              className="px-6 py-3 bg-[#1A1A1A] text-[#F4F1EE] text-xs font-bold uppercase tracking-[0.2em] hover:bg-black transition-colors cursor-pointer shrink-0"
             >
-              Save Credentials
+              Sign In / Register
             </button>
           </div>
-        </form>
-      )}
+        )}
+      </section>
 
       {/* Grid: Aesthetic Theme & AI Credentials */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">

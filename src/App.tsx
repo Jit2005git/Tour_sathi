@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { NavTab, Trip, UserSettings, TravelNotification } from './types';
+import { NavTab, Trip, UserSettings, TravelNotification, AuthUser } from './types';
 import {
   loadTripsFromStorage,
   saveTripsToStorage,
@@ -9,11 +9,14 @@ import {
   saveActiveTripIdToStorage,
   loadNotificationsFromStorage,
   saveNotificationsToStorage,
+  loadAuthUserFromStorage,
+  saveAuthUserToStorage,
 } from './utils/storage';
 import { Sidebar } from './components/Sidebar';
 import { Header } from './components/Header';
 import { MobileNav } from './components/MobileNav';
 import { AddTripModal } from './components/AddTripModal';
+import { AuthModal } from './components/AuthModal';
 import { HomeTimelineView } from './components/HomeTimelineView';
 import { TripDetailsView } from './components/TripDetailsView';
 import { TripCalendarView } from './components/TripCalendarView';
@@ -22,6 +25,7 @@ import { AIConciergeView } from './components/AIConciergeView';
 import { SettingsView } from './components/SettingsView';
 
 export default function App() {
+  const [currentUser, setCurrentUser] = useState<AuthUser | null>(() => loadAuthUserFromStorage());
   const [trips, setTrips] = useState<Trip[]>(() => loadTripsFromStorage());
   const [userSettings, setUserSettings] = useState<UserSettings>(() => loadSettingsFromStorage());
   const [activeTripId, setActiveTripId] = useState<string>(() =>
@@ -32,11 +36,25 @@ export default function App() {
   );
   const [currentTab, setCurrentTab] = useState<NavTab>('home');
   const [isAddTripOpen, setIsAddTripOpen] = useState<boolean>(false);
+  const [isAuthModalOpen, setIsAuthModalOpen] = useState<boolean>(false);
 
   // Sync theme to root element
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', userSettings.theme || 'paper');
   }, [userSettings.theme]);
+
+  // Persist user auth session
+  useEffect(() => {
+    saveAuthUserToStorage(currentUser);
+    if (currentUser) {
+      setUserSettings((prev) => ({
+        ...prev,
+        profileName: currentUser.name,
+        profileEmail: currentUser.email,
+        avatarUrl: currentUser.avatarUrl,
+      }));
+    }
+  }, [currentUser]);
 
   // Persist trips
   useEffect(() => {
@@ -65,7 +83,6 @@ export default function App() {
   const handleAddTrip = (newTrip: Trip) => {
     setTrips((prev) => [newTrip, ...prev]);
     setActiveTripId(newTrip.id);
-    // Add dispatch notification
     const newNotif: TravelNotification = {
       id: `notif-${Date.now()}`,
       title: `Itinerary Logged: ${newTrip.flightNumber}`,
@@ -137,6 +154,25 @@ export default function App() {
     setNotifications([]);
   };
 
+  const handleLoginSuccess = (user: AuthUser) => {
+    setCurrentUser(user);
+    setIsAuthModalOpen(false);
+    const welcomeNotif: TravelNotification = {
+      id: `notif-auth-${Date.now()}`,
+      title: `Welcome, ${user.name}`,
+      message: `Authenticated as ${user.membershipTier} (${user.frequentFlyerNo}).`,
+      time: 'Just now',
+      type: 'info',
+      read: false,
+    };
+    setNotifications((prev) => [welcomeNotif, ...prev]);
+  };
+
+  const handleSignOut = () => {
+    setCurrentUser(null);
+    setIsAuthModalOpen(true);
+  };
+
   return (
     <div className="flex h-screen bg-[#F4F1EE] overflow-hidden">
       {/* Desktop Navigation Sidebar */}
@@ -145,9 +181,11 @@ export default function App() {
         onTabChange={setCurrentTab}
         onOpenAddTrip={() => setIsAddTripOpen(true)}
         userSettings={userSettings}
+        currentUser={currentUser}
         activeTrip={activeTrip}
         trips={trips}
         onSelectTrip={setActiveTripId}
+        onOpenAuth={() => setIsAuthModalOpen(true)}
       />
 
       {/* Main Content Viewport Area */}
@@ -155,9 +193,12 @@ export default function App() {
         {/* Top Header */}
         <Header
           userSettings={userSettings}
+          currentUser={currentUser}
           activeTrip={activeTrip}
           notifications={notifications}
           onOpenSettings={() => setCurrentTab('settings')}
+          onOpenAuth={() => setIsAuthModalOpen(true)}
+          onSignOut={handleSignOut}
           onMarkAllRead={handleMarkAllNotifsRead}
           onClearNotifications={handleClearNotifs}
         />
@@ -215,7 +256,10 @@ export default function App() {
           {currentTab === 'settings' && (
             <SettingsView
               settings={userSettings}
+              currentUser={currentUser}
               onUpdateSettings={handleUpdateSettings}
+              onOpenAuth={() => setIsAuthModalOpen(true)}
+              onSignOut={handleSignOut}
             />
           )}
         </main>
@@ -230,6 +274,14 @@ export default function App() {
         onClose={() => setIsAddTripOpen(false)}
         onAddTrip={handleAddTrip}
         geminiApiKey={userSettings.geminiApiKey}
+      />
+
+      {/* Authentication & Sign In / Sign Up Modal */}
+      <AuthModal
+        isOpen={isAuthModalOpen}
+        onClose={() => setIsAuthModalOpen(false)}
+        onLoginSuccess={handleLoginSuccess}
+        allowDismiss={currentUser !== null}
       />
     </div>
   );

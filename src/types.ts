@@ -89,6 +89,17 @@ export interface Trip {
 
 export type AppTheme = 'paper' | 'dark' | 'sunset';
 
+export interface AuthUser {
+  id: string;
+  name: string;
+  email: string;
+  avatarUrl: string;
+  membershipTier: string; // e.g. 'Premier Voyager', 'First Class Gold', 'Club Member'
+  homeAirport: string; // e.g. 'SFO'
+  frequentFlyerNo: string; // e.g. 'MP-8921049'
+  createdAt: string;
+}
+
 export interface UserSettings {
   profileName: string;
   profileEmail: string;
